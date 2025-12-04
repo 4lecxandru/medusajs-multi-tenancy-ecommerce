@@ -14,7 +14,6 @@
  * 3. RLS migration has been applied (Migration20251201120000)
  * 4. Middleware is registered in src/api/middlewares.ts
  * 5. Valid secret API key
- * 6. Valid publishable API key (for store endpoints)
  */
 
 import axios from 'axios'

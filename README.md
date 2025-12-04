@@ -12,14 +12,14 @@ Multi-tenant data isolation at the database level - automatic filtering without 
 # 1. Install dependencies (applies patch automatically)
 yarn install
 
-# 2. Create RLS database user (run as superuser)
+# 2. Run RLS migration
+yarn medusa db:migrate
+
+# 3. Create RLS database user (run as superuser)
 yarn seed:rls-user
 
-# 3. Update .env with the new user
+# 4. Update .env with the new user
 # DATABASE_URL=postgresql://medusa_app_user:medusa_app_password@localhost:5432/medusa-medusa-rls-poc
-
-# 4. Run RLS migration
-yarn medusa db:migrate
 
 # 5. Start server
 yarn dev
