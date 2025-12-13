@@ -5,7 +5,7 @@
 Build secure, scalable multi-tenant e-commerce platforms with automatic data isolation at the database level. This implementation uses PostgreSQL Row Level Security to enforce tenant boundaries that cannot be bypassed through application code, SQL injection, or developer mistakes.
 
 > **📖 This is the companion repository for our comprehensive tutorial:**  
-> [**"Implement Multi-Tenancy with PostgreSQL Row Level Security in Medusa"**](https://rigbyjs.com)  
+> [**"Implement Multi-Tenancy with PostgreSQL Row Level Security in Medusa"**](https://www.rigbyjs.com/blog/multi-tenancy-in-medusa)  
 
 **Keywords:** `medusa`, `medusajs`, `multi-tenant`, `multitenancy`, `multi-tenancy`, `row-level-security`, `RLS`, `postgresql`, `postgres`, `database-security`, `saas`, `ecommerce`, `multi-tenant-saas`, `data-isolation`, `tenant-isolation`, `medusa-commerce`, `headless-commerce`
 
