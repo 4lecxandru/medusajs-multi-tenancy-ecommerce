@@ -1,7 +1,8 @@
 FROM node:20-bookworm-slim
 
 ENV MEDUSA_WORKER_MODE=shared \
-    PORT=9000
+    PORT=9000 \
+    COREPACK_ENABLE_STRICT=0
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     postgresql-client \
@@ -13,17 +14,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-# Yarn Berry is pinned by the repository's yarn.lock metadata.
 RUN corepack enable
 
-# Install first so Docker can reuse the dependency layer when source changes.
 COPY package.json yarn.lock .yarnrc.yml ./
 COPY patches ./patches
-RUN yarn install
+RUN yarn install --verbose || (echo "=== YARN FAILED ===" && exit 1)
 
 COPY . .
 
-# Build the Medusa server and admin bundle.
 RUN NODE_ENV=production yarn build
 
 ENV NODE_ENV=production
