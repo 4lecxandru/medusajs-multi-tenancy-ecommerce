@@ -25,7 +25,7 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://postgres:${POSTGRES_SUPER_PASSWORD:-postgres_super_pass}@postgres:5432/medusa-medusa-rls-poc
+      DATABASE_URL: postgresql://postgres:${POSTGRES_SUPER_PASSWORD:-postgres_super_pass}@postgres:5432/medusa-medusa-rls-poc?sslmode=disable
       JWT_SECRET: ${JWT_SECRET:-supersecret_jwt_change_me}
       COOKIE_SECRET: ${COOKIE_SECRET:-supersecret_cookie_change_me}
     command: >
@@ -46,7 +46,7 @@ services:
       rls-setup:
         condition: service_completed_successfully
     environment:
-      DATABASE_URL: postgresql://medusa_app_user:${RLS_APP_PASSWORD:-medusa_app_password}@postgres:5432/medusa-medusa-rls-poc
+      DATABASE_URL: postgresql://medusa_app_user:${RLS_APP_PASSWORD:-medusa_app_password}@postgres:5432/medusa-medusa-rls-poc?sslmode=disable
       JWT_SECRET: ${JWT_SECRET:-supersecret_jwt_change_me}
       COOKIE_SECRET: ${COOKIE_SECRET:-supersecret_cookie_change_me}
     ports:
