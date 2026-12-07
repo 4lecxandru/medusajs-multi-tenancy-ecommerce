@@ -1,24 +1,17 @@
 FROM node:20-bookworm-slim
 
-ENV MEDUSA_WORKER_MODE=shared \
-    PORT=9000 \
-    COREPACK_ENABLE_STRICT=0
-
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    postgresql-client \
-    ca-certificates \
-    python3 \
-    make \
-    g++ \
-  && rm -rf /var/lib/apt/lists/*
-
 WORKDIR /app
 
-RUN corepack enable
+RUN corepack enable \
+    && corepack prepare yarn@4.9.2 --activate
+
+ENV MEDUSA_WORKER_MODE=shared \
+    PORT=9000
 
 COPY package.json yarn.lock .yarnrc.yml ./
 COPY patches ./patches
-RUN yarn install --verbose || (echo "=== YARN FAILED ===" && exit 1)
+
+RUN yarn install --immutable
 
 COPY . .
 
