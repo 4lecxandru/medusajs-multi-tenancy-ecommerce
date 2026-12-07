@@ -1,0 +1,58 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_SUPER_PASSWORD:-postgres_super_pass}
+      POSTGRES_DB: medusa-medusa-rls-poc
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d medusa-medusa-rls-poc"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Ruleaza o singura data / la nevoie ca SUPERUSER: migratii + creare user RLS
+  rls-setup:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_SUPER_PASSWORD:-postgres_super_pass}@postgres:5432/medusa-medusa-rls-poc
+      JWT_SECRET: ${JWT_SECRET:-supersecret_jwt_change_me}
+      COOKIE_SECRET: ${COOKIE_SECRET:-supersecret_cookie_change_me}
+    command: >
+      sh -c "
+        yarn medusa db:migrate &&
+        yarn seed:rls-user
+      "
+    restart: "no"
+
+  # Aplicatia Medusa ruleaza pe user-ul NON-SUPERUSER (medusa_app_user) ca sa functioneze RLS
+  medusa:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rls-setup:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgresql://medusa_app_user:${RLS_APP_PASSWORD:-medusa_app_password}@postgres:5432/medusa-medusa-rls-poc
+      JWT_SECRET: ${JWT_SECRET:-supersecret_jwt_change_me}
+      COOKIE_SECRET: ${COOKIE_SECRET:-supersecret_cookie_change_me}
+    ports:
+      - "9000:9000"
+    command: yarn dev
+    restart: unless-stopped
+
+volumes:
+  pg_data:
